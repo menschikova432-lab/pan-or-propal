@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пан или пропал — Бластим</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 :root{
@@ -45,50 +46,133 @@ main{position:relative; z-index:1; min-height:100vh;}
 .screen.active{display:block}
 .stack{max-width:1180px; margin:0 auto; padding:28px 28px 40px}
 .brand{letter-spacing:.28em; font-size:12px; text-transform:uppercase; color:#8c8c8c}
-.center-stage{min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; padding:40px}
-.hero-wrap{display:flex; flex-direction:column; align-items:center; gap:18px; transition:opacity .9s ease, transform .9s ease;}
-.hero-wrap.faded{opacity:0; transform:translateY(-16px); pointer-events:none}
-.hero-title{
-  margin:0; line-height:.9; font-weight:700;
-  letter-spacing:-.08em;
-  font-size:clamp(60px, 12vw, 150px);
-  color:#9d9d9d;
-  text-shadow:0 0 1px #fff, 0 0 16px rgba(255,255,255,.22), 0 0 42px rgba(255,255,255,.08);
-  filter:blur(4px);
+@font-face{
+  font-family:Oswald;
+  src:url("assets/fonts/oswald-cyrillic-500.woff2") format("woff2");
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+}
+main:has(#landing.active){min-height:100dvh}
+#landing{
+  min-height:100dvh;
+  background:#000;
+  outline:none;
+}
+.center-stage{
+  min-height:inherit;
+  display:grid;
+  place-items:center;
+  text-align:center;
+}
+.hero-wrap,.entry-panel{grid-area:1 / 1}
+.hero-wrap{
+  align-self:stretch;
+  width:100%;
+  display:grid;
+  place-items:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero-wrap[inert]{
   opacity:0;
-  transform:translateY(18px) scale(1.02);
-  animation:titleReveal 2.3s ease forwards;
+  filter:blur(14px);
+  transition:opacity 1.25s ease-in-out, filter 1.25s ease-in-out;
 }
-.hero-title span{display:block}
-.hero-sub{max-width:620px; color:#7e7e7e; opacity:0; animation:fadeIn 1.5s ease forwards; animation-delay:1.7s}
-@keyframes titleReveal{0%{filter:blur(18px); opacity:0; transform:translateY(24px) scale(1.06)} 60%{filter:blur(8px); opacity:.75} 100%{filter:blur(0); opacity:1; transform:translateY(0) scale(1)}}
-@keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+.hero-title{
+  position:relative;
+  margin:0;
+  font:500 11.9vw/1.1 Oswald, "Arial Narrow", sans-serif;
+  letter-spacing:.045em;
+  white-space:nowrap;
+  color:#a0a0a0;
+  text-shadow:0 0 .025em #e1e1e1a8, 0 0 .095em #d9d9d950;
+  animation:titleReveal 5s cubic-bezier(.36, 0, .28, 1) both;
+}
+.hero-title::before{
+  content:attr(data-title) / "";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  color:#d5d5d5;
+  filter:blur(.14em);
+  mask-image:radial-gradient(ellipse at 42% 60%, #000 12%, transparent 76%);
+  animation:titleMist 5s ease-in-out both;
+}
+@keyframes titleReveal{
+  0%, 8%{opacity:0; filter:blur(clamp(7px, 1.4vw, 22px)); transform:scale(.987)}
+  60%{opacity:.7}
+  100%{opacity:1; filter:blur(.005em); transform:scale(1)}
+}
+@keyframes titleMist{
+  from{opacity:0; transform:translateX(-.2em) scaleY(1.45)}
+  50%{opacity:.48}
+  to{opacity:.14; transform:translateX(.13em) scaleY(1.18)}
+}
 .fab{
-  position:absolute; right:36px; bottom:30px; width:84px; height:84px; border-radius:50%;
-  border:1px solid #ffffff34; background:rgba(255,255,255,.04); color:#ddd;
-  box-shadow:var(--glow), inset 0 0 0 1px rgba(255,255,255,.04);
-  display:flex; align-items:center; justify-content:center; text-align:center; padding:14px;
-  transition:transform .25s ease, background .25s ease, border-color .25s ease;
+  position:absolute;
+  right:max(clamp(16px, 2.8vw, 42px), env(safe-area-inset-right));
+  bottom:max(clamp(16px, 2.8vw, 38px), env(safe-area-inset-bottom));
+  width:clamp(74px, 7.4vw, 104px);
+  aspect-ratio:1;
+  border-radius:50%;
+  border:1px solid #676767;
+  background:#090909;
+  color:#dadada;
+  font-size:clamp(12px, 1.05vw, 14px);
+  line-height:1.2;
+  transition:background .3s ease, border-color .3s ease;
+  animation:entryButtonReveal 1.5s ease 5s both;
 }
-.fab:hover{transform:translateY(-3px) scale(1.03); background:rgba(255,255,255,.08); border-color:#ffffff55}
-.fab small{font-size:12px; line-height:1.15; color:#d6d6d6; letter-spacing:.04em}
-.flow-panel{display:none; min-height:100vh; align-items:center; justify-content:center; padding:34px}
-.flow-panel.active{display:flex; animation:fadeIn .6s ease forwards}
-.panel-box{width:min(1080px, 100%)}
+.fab:hover,.choice:hover{background:#151515; border-color:#a1a1a1}
+.fab:focus-visible,.choice:focus-visible{outline:2px solid #e4e4e4; outline-offset:4px}
+@keyframes entryButtonReveal{
+  from{visibility:hidden; opacity:0}
+  1%{visibility:visible}
+  to{visibility:visible; opacity:1}
+}
+.entry-panel{
+  position:relative;
+  width:min(896px, 100%);
+  padding:clamp(16px, 4vw, 44px);
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:clamp(12px, 2vw, 24px);
+}
+.entry-panel.revealing{animation:entryReveal 1.25s ease 1.25s both}
+.entry-panel[hidden]{display:none}
+@keyframes entryReveal{
+  from{visibility:hidden; opacity:0; filter:blur(8px)}
+  1%{visibility:visible}
+  to{visibility:visible; opacity:1; filter:blur(0)}
+}
+.choice{
+  min-height:clamp(100px, 18vw, 192px);
+  padding:18px;
+  border:1px solid #484848;
+  border-radius:20px;
+  background:#080808;
+  color:#d4d4d4;
+  font-size:clamp(18px, 2.4vw, 27px);
+  font-weight:500;
+  transition:background .3s ease, border-color .3s ease;
+}
+@media(max-width:600px){.entry-panel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  .hero-title,.hero-title::before,.fab,.entry-panel.revealing{animation-duration:1ms; animation-delay:0s}
+  .hero-wrap[inert],.fab,.choice{transition:none}
+}
 .flow-title{margin:0 0 10px; color:#ddd; font-size:clamp(28px,4.6vw,54px); letter-spacing:-.04em}
 .flow-note{margin:0 0 26px; color:#7f7f7f; max-width:720px}
-.choice-grid,.mode-grid{display:grid; gap:18px}
-.choice-grid{grid-template-columns:repeat(2,minmax(280px,1fr));}
-.mode-grid{grid-template-columns:repeat(3,minmax(220px,1fr)); margin-top:18px}
-.card, .choice{
+.mode-grid{display:grid; gap:18px; grid-template-columns:repeat(3,minmax(220px,1fr)); margin-top:18px}
+.card{
   border:1px solid var(--line-soft); background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
   border-radius:24px; padding:26px; box-shadow:var(--glow);
 }
-.choice{min-height:220px; display:flex; flex-direction:column; justify-content:space-between; transition:transform .22s ease, border-color .22s ease, background .22s ease; cursor:pointer}
-.choice:hover, .card:hover{transform:translateY(-4px); border-color:#ffffff52; background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.02));}
-.choice h3, .card h3{margin:0; font-size:clamp(24px,3vw,34px); color:#dfdfdf; letter-spacing:-.03em}
-.choice p, .card p{margin:8px 0 0; color:#868686}
-.choice .num, .card .num{font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:#8a8a8a}
+.card:hover{transform:translateY(-4px); border-color:#ffffff52; background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.02));}
+.card h3{margin:0; font-size:clamp(24px,3vw,34px); color:#dfdfdf; letter-spacing:-.03em}
+.card p{margin:8px 0 0; color:#868686}
+.card .num{font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:#8a8a8a}
 .control-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
 .ghost, .solid, .minor{
   border-radius:999px; padding:14px 18px; border:1px solid var(--line-soft); background:rgba(255,255,255,.03); color:#d5d5d5;
@@ -133,46 +217,22 @@ input:focus{border-color:#ffffff52}
 .keyboard{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:760px;margin:20px auto}.keyboard button{padding:10px;min-width:36px;border-radius:10px;border:1px solid #ffffff18;background:#ffffff08;color:#e8e8e8}.keyboard button:hover{background:#ffffff12}.keyboard button:disabled{opacity:.25}
 .center{text-align:center}.hint{max-width:760px;margin:20px auto;font-size:20px;color:#d5d5d5}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.hidden{display:none!important}#scene{height:170px;display:flex;justify-content:center}#scene svg{height:100%;max-width:100%}.score{font-weight:700;font-size:20px;color:#e7e7e7}
 .notice{font-size:13px; color:#7b7b7b}
-@media(max-width:900px){.choice-grid,.mode-grid{grid-template-columns:1fr}.friend-form{grid-template-columns:1fr}.mode-intro,.backline{display:block}.mode-intro > div:last-child,.backline > div:last-child{margin-top:12px}.fab{width:74px;height:74px;right:18px;bottom:18px}}
-@media(max-width:650px){.stack{padding:18px 14px 28px}.hero-title{font-size:clamp(54px,15vw,102px)}.arena{padding:14px}.players{gap:8px}.player{padding:10px}.letter{min-width:18px;font-size:18px}.keyboard button{min-width:30px;padding:8px}}
+@media(max-width:900px){.mode-grid{grid-template-columns:1fr}.friend-form{grid-template-columns:1fr}.mode-intro,.backline{display:block}.mode-intro > div:last-child,.backline > div:last-child{margin-top:12px}}
+@media(max-width:650px){.stack{padding:18px 14px 28px}.arena{padding:14px}.players{gap:8px}.player{padding:10px}.letter{min-width:18px;font-size:18px}.keyboard button{min-width:30px;padding:8px}}
 </style>
+<link rel="stylesheet" href="assets/contig/arena.css">
 </head>
 <body>
 <main>
   <section id="landing" class="screen active">
     <div class="center-stage">
       <div id="heroWrap" class="hero-wrap">
-        <div class="brand">Blastim / game lab</div>
-        <h1 class="hero-title"><span>Пан или</span><span>пропал</span></h1>
-        <p class="hero-sub">Минималистичная игра по терминам пангеномики. С другом или против компьютера.</p>
+        <h1 class="hero-title" data-title="ПАН ИЛИ ПРОПАЛ">ПАН ИЛИ ПРОПАЛ</h1>
+        <button type="button" class="fab" id="chooseEntry" aria-controls="entryPanel">Выбрать<br>режим</button>
       </div>
-      <button class="fab" id="chooseEntry"><small>выбрать<br>режим</small></button>
-      <div id="entryPanel" class="flow-panel">
-        <div class="panel-box">
-          <h2 class="flow-title">Как будем играть?</h2>
-          <p class="flow-note">Сначала выберите формат партии. Потом можно будет выбрать один из трёх игровых режимов.</p>
-          <div class="choice-grid">
-            <article class="choice" onclick="selectPlayType('friend')">
-              <div>
-                <div class="num">01 / формат</div>
-                <h3>Игра с другом</h3>
-                <p>Создайте комнату, введите имя и отправьте ссылку второму игроку.</p>
-              </div>
-              <div class="tag">комната по ссылке</div>
-            </article>
-            <article class="choice" onclick="selectPlayType('computer')">
-              <div>
-                <div class="num">02 / формат</div>
-                <h3>Игра с компьютером</h3>
-                <p>Быстрый одиночный запуск. Сразу выбираете режим и начинаете играть.</p>
-              </div>
-              <div class="tag">быстрый старт</div>
-            </article>
-          </div>
-          <div class="control-row">
-            <button class="minor" onclick="backToLanding()">← назад</button>
-          </div>
-        </div>
+      <div id="entryPanel" class="entry-panel" hidden inert>
+        <button type="button" class="choice" onclick="selectPlayType('friend')">Игра с другом</button>
+        <button type="button" class="choice" onclick="selectPlayType('computer')">Игра с компьютером</button>
       </div>
     </div>
   </section>
@@ -194,14 +254,14 @@ input:focus{border-color:#ffffff52}
             <label for="playerName">Ваше имя</label>
             <input id="playerName" placeholder="Например, Ева" maxlength="28">
           </div>
-          <button class="solid" onclick="createRoom()">создать ссылку</button>
+          <button class="solid" id="createRoomButton" onclick="createRoom()">создать ссылку</button>
         </div>
         <div id="roomBox" class="room-box">
           <div class="num">02 / ссылка для друга</div>
           <div id="roomLink" class="room-link"></div>
-          <div class="room-help">Это демонстрационная версия. Комната создаётся локально как прототип интерфейса.</div>
+          <div class="room-help" id="roomHelp"></div>
           <div class="control-row">
-            <button class="ghost" onclick="copyRoomLink()">скопировать ссылку</button>
+            <button class="ghost" id="copyRoomButton" onclick="copyRoomLink()">скопировать ссылку</button>
             <button class="solid" onclick="openModeSelection()">выбрать игровой режим →</button>
           </div>
         </div>
@@ -310,20 +370,77 @@ input:focus{border-color:#ffffff52}
       </div>
     </div>
   </section>
+  <section id="mortalContig" class="screen" aria-label="Mortal Contig">
+    <div class="contig-court">
+      <div class="contig-stage" aria-hidden="true">
+        <div class="contig-palace"></div>
+        <div class="contig-ice"></div>
+        <div class="contig-fighter contig-fighter--left"></div>
+        <div class="contig-fighter contig-fighter--right"></div>
+        <canvas class="contig-weather"></canvas>
+      </div>
+      <div class="contig-hud">
+        <div class="contig-side contig-side--left">
+          <img class="contig-portrait" data-portrait="0" alt="" hidden>
+          <div class="contig-stat">
+            <div class="contig-name" data-name="0"></div>
+            <div class="contig-health" role="meter" aria-label="Здоровье первого игрока" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div class="contig-wins" role="img" aria-label="Раундов выиграно: 0"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="contig-round">Раунд <strong>1</strong></div>
+        <div class="contig-side contig-side--right">
+          <img class="contig-portrait" data-portrait="1" alt="" hidden>
+          <div class="contig-stat">
+            <div class="contig-name" data-name="1"></div>
+            <div class="contig-health" role="meter" aria-label="Здоровье второго игрока" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div class="contig-wins" role="img" aria-label="Раундов выиграно: 0"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="contig-signal" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="contig-panel" hidden>
+        <p class="contig-hint"></p>
+        <div class="contig-word" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+    <div class="contig-keyboard" aria-label="Клавиатура" hidden></div>
+
+    <dialog class="contig-rules" aria-labelledby="contig-rules-title">
+      <h2 id="contig-rules-title">ПРАВИЛА БОЯ</h2>
+      <div class="contig-rule-copy">
+        <p>Вас ждут 5 раундов.</p>
+        <p>После сигнала <strong>FIGHT!</strong> начните отгадывать термин на скорость.</p>
+        <p>Каждая правильно угаданная буква — удар по сопернику, уменьшающий его запас здоровья.</p>
+        <p>Кто первым угадает слово целиком, наносит финальный удар и выигрывает раунд.</p>
+        <p>Побеждает тот, кто выиграет больше раундов.</p>
+      </div>
+      <button class="contig-ok" type="button">OK</button>
+    </dialog>
+  </section>
 </main>
 
+<script src="assets/terms.js"></script>
 <script>
-const bank=[["ПАНГЕНОМ", "Совокупность всех генов или геномных последовательностей исследуемой группы."], ["ПАНГЕНОМИКА", "Область сравнительной геномики, изучающая совокупное геномное разнообразие группы организмов."], ["CORE", "Английское название ядра: семейства генов, присутствующие во всех геномах выборки."], ["ACCESSORY", "Английское название дополнительной части пангенома, представленной не во всех геномах."], ["SHELL", "Английское название оболочки пангенома: семейства промежуточной частоты."], ["CLOUD", "Английское название облака: редкие семейства генов."], ["PERSISTENT", "Название постоянной части пангенома в статистической модели PPanGGOLiN."], ["SOFT CORE", "Английское название семейств, присутствующих почти во всех геномах при заданном пороге."], ["ОТКРЫТЫЙ", "Тип пангенома, размер которого продолжает расти при добавлении геномов."], ["ЗАКРЫТЫЙ", "Тип пангенома, размер которого приближается к насыщению."], ["ПЛАТО", "Участок кривой, на котором размер пангенома практически перестаёт расти."], ["RAREFACTION", "Английский термин для редукционного анализа, показывающего зависимость разнообразия от размера выборки."], ["ВЕННА", "Фамилия математика, в честь которого названа диаграмма с пересекающимися кругами."], ["PRESENCE/ABSENCE", "Английское название матрицы из нулей и единиц, показывающей наличие семейств в геномах."], ["ГПГ", "Русская аббревиатура горизонтального переноса генов."], ["ПЛАЗМИДА", "Внехромосомный генетический элемент, способный участвовать в горизонтальном переносе генов."], ["ПРОФАГ", "Фаговый геном, сохраняющийся в бактериальной клетке в латентном состоянии."], ["ТРАНСПОЗОН", "Мобильный генетический элемент, способный перемещаться между участками ДНК."], ["ANI", "Английская аббревиатура средней нуклеотидной идентичности."], ["MAG", "Английская аббревиатура генома, собранного из метагеномных чтений."], ["ДЕРЕПЛИКАЦИЯ", "Выбор представителей групп очень похожих геномов для устранения избыточности."], ["АННОТАЦИЯ", "Предсказание генов и описание их свойств и функций."], ["КЛАСТЕРИЗАЦИЯ", "Объединение генов в семейства на основании сходства."], ["ГОМОЛОГИЯ", "Общность эволюционного происхождения генов или последовательностей."], ["РЕФЕРЕНС", "Геном или другая последовательность, используемая как основа для сравнения."], ["ГАПЛОТИП", "Набор вариантов последовательности на одной хромосоме, представляемый путём в вариационном графе."], ["ДЕЛЕЦИЯ", "Структурный вариант, при котором участок последовательности утрачен."], ["ДУПЛИКАЦИЯ", "Структурный вариант, при котором появляется дополнительная копия участка."], ["ИНВЕРСИЯ", "Структурный вариант, при котором участок меняет ориентацию."], ["ИНДЕЛ", "Общее название небольшой вставки или удаления нуклеотидов."], ["SNP", "Английская аббревиатура однонуклеотидного полиморфизма."], ["КАРТИРОВАНИЕ", "Сопоставление прочтений с референсом или графом."], ["ДЕ БРЮЙНА", "Фамилия в названии графа сборки, основанного на k-мерах и их перекрытиях."], ["POA", "Аббревиатура выравнивания с частичным порядком."], ["ROARY", "Инструмент 2015 года для бактериального пангеномного анализа по аннотированным GFF-файлам."], ["PANAROO", "Инструмент, использующий граф соседства генов для исправления артефактов аннотации."], ["PPANGGOLIN", "Инструмент, статистически разделяющий пангеном на persistent, shell и cloud."], ["CHECKM2", "Инструмент оценки полноты и загрязнения микробных геномных сборок с использованием машинного обучения."], ["FASTANI", "Инструмент расчёта средней нуклеотидной идентичности без полного выравнивания; начинается с Fast."], ["SKANI", "Инструмент оценки ANI, подходящий для фрагментированных MAG."], ["DREP", "Инструмент кластеризации похожих геномов и выбора представителей кластеров."], ["BAKTA", "Инструмент стандартизованной аннотации бактериальных геномов с перекрёстными ссылками на базы."], ["PROKKA", "Классический быстрый инструмент аннотации прокариотических геномов."], ["MMSEQS2", "Движок масштабного поиска сходства последовательностей и кластеризации."], ["PGGB", "Аббревиатура пайплайна построения пангеномных графов без выбора единственного референса."], ["MINIGRAPH-CACTUS", "Пайплайн построения графа с использованием выбранной референсной основы."], ["HPRC", "Аббревиатура консорциума, опубликовавшего черновик пангеномного референса человека в 2023 году."], ["МЕТАГЕНОМИКА", "Область исследования генетического материала микробных сообществ, поставляющая MAG для пангеномики."], ["РЕЗИСТЕНТНОСТЬ", "Устойчивость микроорганизмов к воздействию, например антибиотиков."], ["ВИРУЛЕНТНОСТЬ", "Степень способности патогена вызывать заболевание."], ["АНТИГЕН", "Молекула, распознаваемая иммунной системой; потенциальная мишень при разработке вакцин."], ["ИЗОЛЯТ", "Микроорганизм, выделенный из образца для исследования."], ["ШТАММ", "Генетический вариант микроорганизма в пределах вида, выделенный и изучаемый отдельно."], ["КОНТИГ", "Непрерывная последовательность, полученная при сборке генома."], ["СЕКВЕНИРОВАНИЕ", "Определение порядка нуклеотидов в молекуле ДНК."], ["СБОРКА", "Восстановление более длинных геномных последовательностей из прочтений."]];
 const $=id=>document.getElementById(id);
-const screens=['landing','setupFriend','modeSelection','game'];
+const screens=['landing','setupFriend','modeSelection','game','mortalContig'];
 const names={speed:'Mortal Contig',turn:'Мёртвые буквы',coop:'Лаборатория в огне'};
 const notes={speed:'Дуэль на скорость',turn:'Ход за ходом',coop:'Совместный режим'};
-let playType='computer', playerName='', roomLink='', roomCode='';
+let playType='computer', playerName='', roomLink='', roomCode='', contigRoom=null;
 let mode,deck,r,active,states,shared,score,done,notice;
 
 function goTo(id){ screens.forEach(s=>$(s).classList.toggle('active', s===id)); }
-function backToLanding(){ $('entryPanel').classList.remove('active'); $('heroWrap').classList.remove('faded'); }
-$('chooseEntry').addEventListener('click', ()=>{ $('heroWrap').classList.add('faded'); setTimeout(()=> $('entryPanel').classList.add('active'), 350); });
+$('chooseEntry').addEventListener('click', ({detail}) => {
+  const panel = $('entryPanel');
+  $('heroWrap').inert = true;
+  panel.addEventListener('animationend', () => {
+    panel.classList.remove('revealing');
+    panel.inert = false;
+    if (detail === 0 && document.activeElement === document.body) panel.querySelector('button').focus();
+  }, {once:true});
+  panel.classList.add('revealing');
+  panel.hidden = false;
+});
 
 function selectPlayType(type){
   playType=type;
@@ -334,14 +451,28 @@ function selectPlayType(type){
     openModeSelection();
   }
 }
-function createRoom(){
+async function createRoom(){
   const name=$('playerName').value.trim();
   if(!name){ $('playerName').focus(); return; }
-  playerName=name;
-  roomCode=Math.random().toString(36).slice(2,8).toUpperCase();
-  roomLink=`https://blastim.game/pan-or-propal?room=${roomCode}`;
-  $('roomLink').textContent=roomLink;
-  $('roomBox').classList.add('active');
+  const button = $('createRoomButton');
+  button.disabled = true;
+  try {
+    playerName = name;
+    contigRoom = await window.mortalContig.createRoom(name);
+    roomCode = contigRoom.id.slice(0, 6).toUpperCase();
+    roomLink = contigRoom.url;
+    $('roomHelp').textContent = 'Ссылка для второго игрока в Mortal Contig.';
+  } catch {
+    contigRoom = null;
+    roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    roomLink = '';
+    $('roomHelp').textContent = 'Сервер Mortal Contig недоступен. Остальные режимы можно открыть из меню.';
+  } finally {
+    $('roomLink').textContent = roomLink;
+    $('copyRoomButton').hidden = !roomLink;
+    $('roomBox').classList.add('active');
+    button.disabled = false;
+  }
 }
 function copyRoomLink(){
   if(!roomLink) return;
@@ -350,7 +481,7 @@ function copyRoomLink(){
 function openModeSelection(){
   $('playTypeTag').textContent=playType==='friend' ? 'игра с другом' : 'игра с компьютером';
   $('modeSelectionNote').textContent = playType==='friend'
-    ? `Комната ${roomCode || 'создана'}. Теперь выберите режим игры, который отправите другу.`
+    ? `Комната ${roomCode || 'создана'}. Ссылка для друга открывает Mortal Contig.`
     : 'Выберите карточку режима для одиночной игры против компьютера.';
   $('statusLine').textContent = playType==='friend'
     ? `${playerName || 'Игрок'} · комната ${roomCode || ''}`
@@ -360,7 +491,10 @@ function openModeSelection(){
 function backFromModes(){
   if(playType==='friend') goTo('setupFriend'); else goTo('landing');
 }
-function launchSelected(m){ start(m); }
+function launchSelected(m){
+  if (m === 'speed') window.mortalContig.open({playType, playerName, room:contigRoom});
+  else start(m);
+}
 
 function fresh(){return {letters:[' ','-','/'], errors:0};}
 function start(m){ mode=m; deck=[...bank]; for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]];} r=0; score=[0,0]; $('launchMeta').textContent=(playType==='friend' ? `Игра с другом · ${playerName || 'Игрок'} · комната ${roomCode}` : 'Игра с компьютером'); $('gameModeNote').textContent=notes[mode]; goTo('game'); newRound(); }
@@ -430,5 +564,6 @@ function render(){
 }
 $('guess').addEventListener('keydown', e=>{ if(e.key==='Enter') whole(); });
 </script>
+<script type="module" src="assets/contig/arena.js"></script>
 </body>
 </html>
