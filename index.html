@@ -220,6 +220,7 @@ input:focus{border-color:#ffffff52}
 @media(max-width:900px){.mode-grid{grid-template-columns:1fr}.friend-form{grid-template-columns:1fr}.mode-intro,.backline{display:block}.mode-intro > div:last-child,.backline > div:last-child{margin-top:12px}}
 @media(max-width:650px){.stack{padding:18px 14px 28px}.arena{padding:14px}.players{gap:8px}.player{padding:10px}.letter{min-width:18px;font-size:18px}.keyboard button{min-width:30px;padding:8px}}
 </style>
+<link rel="stylesheet" href="assets/contig/arena.css">
 </head>
 <body>
 <main>
@@ -253,14 +254,14 @@ input:focus{border-color:#ffffff52}
             <label for="playerName">Ваше имя</label>
             <input id="playerName" placeholder="Например, Ева" maxlength="28">
           </div>
-          <button class="solid" onclick="createRoom()">создать ссылку</button>
+          <button class="solid" id="createRoomButton" onclick="createRoom()">создать ссылку</button>
         </div>
         <div id="roomBox" class="room-box">
           <div class="num">02 / ссылка для друга</div>
           <div id="roomLink" class="room-link"></div>
-          <div class="room-help">Это демонстрационная версия. Комната создаётся локально как прототип интерфейса.</div>
+          <div class="room-help" id="roomHelp"></div>
           <div class="control-row">
-            <button class="ghost" onclick="copyRoomLink()">скопировать ссылку</button>
+            <button class="ghost" id="copyRoomButton" onclick="copyRoomLink()">скопировать ссылку</button>
             <button class="solid" onclick="openModeSelection()">выбрать игровой режим →</button>
           </div>
         </div>
@@ -369,15 +370,63 @@ input:focus{border-color:#ffffff52}
       </div>
     </div>
   </section>
+  <section id="mortalContig" class="screen" aria-label="Mortal Contig">
+    <div class="contig-court">
+      <div class="contig-stage" aria-hidden="true">
+        <div class="contig-palace"></div>
+        <div class="contig-ice"></div>
+        <div class="contig-fighter contig-fighter--left"></div>
+        <div class="contig-fighter contig-fighter--right"></div>
+        <canvas class="contig-weather"></canvas>
+      </div>
+      <div class="contig-hud">
+        <div class="contig-side contig-side--left">
+          <img class="contig-portrait" data-portrait="0" alt="" hidden>
+          <div class="contig-stat">
+            <div class="contig-name" data-name="0"></div>
+            <div class="contig-health" role="meter" aria-label="Здоровье первого игрока" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div class="contig-wins" role="img" aria-label="Раундов выиграно: 0"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="contig-round">Раунд <strong>1</strong></div>
+        <div class="contig-side contig-side--right">
+          <img class="contig-portrait" data-portrait="1" alt="" hidden>
+          <div class="contig-stat">
+            <div class="contig-name" data-name="1"></div>
+            <div class="contig-health" role="meter" aria-label="Здоровье второго игрока" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div class="contig-wins" role="img" aria-label="Раундов выиграно: 0"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="contig-signal" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="contig-panel" hidden>
+        <p class="contig-hint"></p>
+        <div class="contig-word" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+    <div class="contig-keyboard" aria-label="Клавиатура" hidden></div>
+
+    <dialog class="contig-rules" aria-labelledby="contig-rules-title">
+      <h2 id="contig-rules-title">ПРАВИЛА БОЯ</h2>
+      <div class="contig-rule-copy">
+        <p>Вас ждут 5 раундов.</p>
+        <p>После сигнала <strong>FIGHT!</strong> начните отгадывать термин на скорость.</p>
+        <p>Каждая правильно угаданная буква — удар по сопернику, уменьшающий его запас здоровья.</p>
+        <p>Кто первым угадает слово целиком, наносит финальный удар и выигрывает раунд.</p>
+        <p>Побеждает тот, кто выиграет больше раундов.</p>
+      </div>
+      <button class="contig-ok" type="button">OK</button>
+    </dialog>
+  </section>
 </main>
 
+<script src="assets/terms.js"></script>
 <script>
-const bank=[["ПАНГЕНОМ", "Совокупность всех генов или геномных последовательностей исследуемой группы."], ["ПАНГЕНОМИКА", "Область сравнительной геномики, изучающая совокупное геномное разнообразие группы организмов."], ["CORE", "Английское название ядра: семейства генов, присутствующие во всех геномах выборки."], ["ACCESSORY", "Английское название дополнительной части пангенома, представленной не во всех геномах."], ["SHELL", "Английское название оболочки пангенома: семейства промежуточной частоты."], ["CLOUD", "Английское название облака: редкие семейства генов."], ["PERSISTENT", "Название постоянной части пангенома в статистической модели PPanGGOLiN."], ["SOFT CORE", "Английское название семейств, присутствующих почти во всех геномах при заданном пороге."], ["ОТКРЫТЫЙ", "Тип пангенома, размер которого продолжает расти при добавлении геномов."], ["ЗАКРЫТЫЙ", "Тип пангенома, размер которого приближается к насыщению."], ["ПЛАТО", "Участок кривой, на котором размер пангенома практически перестаёт расти."], ["RAREFACTION", "Английский термин для редукционного анализа, показывающего зависимость разнообразия от размера выборки."], ["ВЕННА", "Фамилия математика, в честь которого названа диаграмма с пересекающимися кругами."], ["PRESENCE/ABSENCE", "Английское название матрицы из нулей и единиц, показывающей наличие семейств в геномах."], ["ГПГ", "Русская аббревиатура горизонтального переноса генов."], ["ПЛАЗМИДА", "Внехромосомный генетический элемент, способный участвовать в горизонтальном переносе генов."], ["ПРОФАГ", "Фаговый геном, сохраняющийся в бактериальной клетке в латентном состоянии."], ["ТРАНСПОЗОН", "Мобильный генетический элемент, способный перемещаться между участками ДНК."], ["ANI", "Английская аббревиатура средней нуклеотидной идентичности."], ["MAG", "Английская аббревиатура генома, собранного из метагеномных чтений."], ["ДЕРЕПЛИКАЦИЯ", "Выбор представителей групп очень похожих геномов для устранения избыточности."], ["АННОТАЦИЯ", "Предсказание генов и описание их свойств и функций."], ["КЛАСТЕРИЗАЦИЯ", "Объединение генов в семейства на основании сходства."], ["ГОМОЛОГИЯ", "Общность эволюционного происхождения генов или последовательностей."], ["РЕФЕРЕНС", "Геном или другая последовательность, используемая как основа для сравнения."], ["ГАПЛОТИП", "Набор вариантов последовательности на одной хромосоме, представляемый путём в вариационном графе."], ["ДЕЛЕЦИЯ", "Структурный вариант, при котором участок последовательности утрачен."], ["ДУПЛИКАЦИЯ", "Структурный вариант, при котором появляется дополнительная копия участка."], ["ИНВЕРСИЯ", "Структурный вариант, при котором участок меняет ориентацию."], ["ИНДЕЛ", "Общее название небольшой вставки или удаления нуклеотидов."], ["SNP", "Английская аббревиатура однонуклеотидного полиморфизма."], ["КАРТИРОВАНИЕ", "Сопоставление прочтений с референсом или графом."], ["ДЕ БРЮЙНА", "Фамилия в названии графа сборки, основанного на k-мерах и их перекрытиях."], ["POA", "Аббревиатура выравнивания с частичным порядком."], ["ROARY", "Инструмент 2015 года для бактериального пангеномного анализа по аннотированным GFF-файлам."], ["PANAROO", "Инструмент, использующий граф соседства генов для исправления артефактов аннотации."], ["PPANGGOLIN", "Инструмент, статистически разделяющий пангеном на persistent, shell и cloud."], ["CHECKM2", "Инструмент оценки полноты и загрязнения микробных геномных сборок с использованием машинного обучения."], ["FASTANI", "Инструмент расчёта средней нуклеотидной идентичности без полного выравнивания; начинается с Fast."], ["SKANI", "Инструмент оценки ANI, подходящий для фрагментированных MAG."], ["DREP", "Инструмент кластеризации похожих геномов и выбора представителей кластеров."], ["BAKTA", "Инструмент стандартизованной аннотации бактериальных геномов с перекрёстными ссылками на базы."], ["PROKKA", "Классический быстрый инструмент аннотации прокариотических геномов."], ["MMSEQS2", "Движок масштабного поиска сходства последовательностей и кластеризации."], ["PGGB", "Аббревиатура пайплайна построения пангеномных графов без выбора единственного референса."], ["MINIGRAPH-CACTUS", "Пайплайн построения графа с использованием выбранной референсной основы."], ["HPRC", "Аббревиатура консорциума, опубликовавшего черновик пангеномного референса человека в 2023 году."], ["МЕТАГЕНОМИКА", "Область исследования генетического материала микробных сообществ, поставляющая MAG для пангеномики."], ["РЕЗИСТЕНТНОСТЬ", "Устойчивость микроорганизмов к воздействию, например антибиотиков."], ["ВИРУЛЕНТНОСТЬ", "Степень способности патогена вызывать заболевание."], ["АНТИГЕН", "Молекула, распознаваемая иммунной системой; потенциальная мишень при разработке вакцин."], ["ИЗОЛЯТ", "Микроорганизм, выделенный из образца для исследования."], ["ШТАММ", "Генетический вариант микроорганизма в пределах вида, выделенный и изучаемый отдельно."], ["КОНТИГ", "Непрерывная последовательность, полученная при сборке генома."], ["СЕКВЕНИРОВАНИЕ", "Определение порядка нуклеотидов в молекуле ДНК."], ["СБОРКА", "Восстановление более длинных геномных последовательностей из прочтений."]];
 const $=id=>document.getElementById(id);
-const screens=['landing','setupFriend','modeSelection','game'];
+const screens=['landing','setupFriend','modeSelection','game','mortalContig'];
 const names={speed:'Mortal Contig',turn:'Мёртвые буквы',coop:'Лаборатория в огне'};
 const notes={speed:'Дуэль на скорость',turn:'Ход за ходом',coop:'Совместный режим'};
-let playType='computer', playerName='', roomLink='', roomCode='';
+let playType='computer', playerName='', roomLink='', roomCode='', contigRoom=null;
 let mode,deck,r,active,states,shared,score,done,notice;
 
 function goTo(id){ screens.forEach(s=>$(s).classList.toggle('active', s===id)); }
@@ -402,14 +451,28 @@ function selectPlayType(type){
     openModeSelection();
   }
 }
-function createRoom(){
+async function createRoom(){
   const name=$('playerName').value.trim();
   if(!name){ $('playerName').focus(); return; }
-  playerName=name;
-  roomCode=Math.random().toString(36).slice(2,8).toUpperCase();
-  roomLink=`https://blastim.game/pan-or-propal?room=${roomCode}`;
-  $('roomLink').textContent=roomLink;
-  $('roomBox').classList.add('active');
+  const button = $('createRoomButton');
+  button.disabled = true;
+  try {
+    playerName = name;
+    contigRoom = await window.mortalContig.createRoom(name);
+    roomCode = contigRoom.id.slice(0, 6).toUpperCase();
+    roomLink = contigRoom.url;
+    $('roomHelp').textContent = 'Ссылка для второго игрока в Mortal Contig.';
+  } catch {
+    contigRoom = null;
+    roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    roomLink = '';
+    $('roomHelp').textContent = 'Сервер Mortal Contig недоступен. Остальные режимы можно открыть из меню.';
+  } finally {
+    $('roomLink').textContent = roomLink;
+    $('copyRoomButton').hidden = !roomLink;
+    $('roomBox').classList.add('active');
+    button.disabled = false;
+  }
 }
 function copyRoomLink(){
   if(!roomLink) return;
@@ -418,7 +481,7 @@ function copyRoomLink(){
 function openModeSelection(){
   $('playTypeTag').textContent=playType==='friend' ? 'игра с другом' : 'игра с компьютером';
   $('modeSelectionNote').textContent = playType==='friend'
-    ? `Комната ${roomCode || 'создана'}. Теперь выберите режим игры, который отправите другу.`
+    ? `Комната ${roomCode || 'создана'}. Ссылка для друга открывает Mortal Contig.`
     : 'Выберите карточку режима для одиночной игры против компьютера.';
   $('statusLine').textContent = playType==='friend'
     ? `${playerName || 'Игрок'} · комната ${roomCode || ''}`
@@ -428,7 +491,10 @@ function openModeSelection(){
 function backFromModes(){
   if(playType==='friend') goTo('setupFriend'); else goTo('landing');
 }
-function launchSelected(m){ start(m); }
+function launchSelected(m){
+  if (m === 'speed') window.mortalContig.open({playType, playerName, room:contigRoom});
+  else start(m);
+}
 
 function fresh(){return {letters:[' ','-','/'], errors:0};}
 function start(m){ mode=m; deck=[...bank]; for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]];} r=0; score=[0,0]; $('launchMeta').textContent=(playType==='friend' ? `Игра с другом · ${playerName || 'Игрок'} · комната ${roomCode}` : 'Игра с компьютером'); $('gameModeNote').textContent=notes[mode]; goTo('game'); newRound(); }
@@ -498,5 +564,6 @@ function render(){
 }
 $('guess').addEventListener('keydown', e=>{ if(e.key==='Enter') whole(); });
 </script>
+<script type="module" src="assets/contig/arena.js"></script>
 </body>
 </html>
