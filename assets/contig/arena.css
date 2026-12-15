@@ -66,41 +66,47 @@ main:has(#mortalContig.active) { min-height: 100dvh; }
 .contig-weather { width: 100%; height: 100%; }
 
 .contig-fighter {
+  --ice-line: 17%;
+  --fighter-height: calc(min(45dvh, 32vw / var(--frame-ratio, .6)) * var(--fighter-scale, 1));
   position: absolute;
-  bottom: 21%;
-  width: min(26vw, 360px);
+  bottom: calc(max(var(--ice-line), var(--panel-clearance, 0px)) + var(--fighter-height) * (var(--anchor-y) - 1));
+  width: calc(var(--fighter-height) * var(--frame-ratio));
+  height: var(--fighter-height);
+  transform: translateX(calc(-100% * var(--anchor-x)));
 }
 
-.contig-fighter--left { left: 18%; }
-.contig-fighter--right { right: 18%; }
+.contig-fighter--left { left: 30%; }
+.contig-fighter--right { left: 70%; }
 
 .contig-sprite, .contig-reflection {
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--frame-ratio);
+  position: absolute;
+  inset: 0;
   background-image: var(--sprite);
   background-repeat: no-repeat;
   background-size: var(--sprite-size);
   background-position: var(--sprite-position);
+  transform-origin: calc(var(--anchor-x) * 100%) calc(var(--anchor-y) * 100%);
   transform: scaleX(var(--facing, 1));
 }
 
 .contig-reflection {
-  position: absolute;
-  top: 100%;
-  opacity: .22;
-  transform-origin: top;
-  transform: scale(var(--facing, 1), -.42);
-  mask-image: linear-gradient(transparent 8%, #000);
-  filter: blur(2px);
+  opacity: .27;
+  transform: scale(var(--facing, 1), -.34);
+  mask-image: linear-gradient(transparent 8%, #0009 63%, #000 93%);
+  filter: blur(2px) saturate(.72);
 }
 
 .contig-fighter:has(.contig-sprite)::before {
   content: "";
   position: absolute;
-  inset: auto 17% -3% 17%;
-  aspect-ratio: 6;
-  background: radial-gradient(ellipse, #060e1ab0, transparent 70%);
+  inset-inline: 0;
+  top: calc(var(--anchor-y) * 100%);
+  height: 7%;
+  transform: translateY(-46%);
+  background:
+    radial-gradient(ellipse 42% 29% at 50% 50%, #07162755, transparent),
+    radial-gradient(ellipse 17% 21% at var(--rear-contact, 23%) 45%, #030c16a8, transparent),
+    radial-gradient(ellipse 17% 21% at var(--front-contact, 78%) 46%, #030c16a8, transparent);
 }
 
 .contig-hud {
@@ -293,9 +299,12 @@ main:has(#mortalContig.active) { min-height: 100dvh; }
 @media (max-aspect-ratio: 4/5) {
   .contig-palace { background-image: url("palace-portrait.webp"); background-size: 100% 100%; }
   .contig-ice { top: 76%; }
-  .contig-fighter { bottom: 17%; width: 36vw; }
-  .contig-fighter--left { left: 9%; }
-  .contig-fighter--right { right: 9%; }
+  .contig-fighter {
+    --ice-line: 20%;
+    --fighter-height: calc(min(35dvh, 43vw / var(--frame-ratio, .6)) * var(--fighter-scale, 1));
+  }
+  .contig-fighter--left { left: 26%; }
+  .contig-fighter--right { left: 74%; }
 }
 
 @media (hover: none) and (pointer: coarse) {

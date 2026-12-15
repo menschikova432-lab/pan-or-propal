@@ -1,5 +1,6 @@
 import {FIGHT_DELAY, guessLetter, makeRound, publicRound} from './round.mjs';
 import {startScene} from './scene.mjs';
+import {cast} from '../mortal-contig/fighters.mjs';
 
 const arena = document.querySelector('#mortalContig');
 const rules = arena.querySelector('.contig-rules');
@@ -61,7 +62,7 @@ function showArena() {
     cancelAnimationFrame(session.animation);
   }
   goTo('mortalContig');
-  scene ??= startScene(arena);
+  scene ??= startScene(arena, cast);
   panel.hidden = keyboard.hidden = true;
   renderedRound = undefined;
   labels.forEach(label => { label.textContent = ''; });

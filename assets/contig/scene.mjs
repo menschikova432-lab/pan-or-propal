@@ -1,14 +1,25 @@
 const desktop = {width: 1536, height: 1024, fires: [[.215, .49], [.783, .489]]};
 const portrait = {fires: [[.137, .619], [.867, .618]]};
 
-function makeFighter(root, portraitElement, {portrait: photo, animations}) {
+function makeFighter(root, portraitElement, assets) {
+  const {name, portrait: photo, animations, sourceFacing = 'right', scale = 1, contact} = assets;
   root.replaceChildren();
   if (photo) portraitElement.src = photo;
   else portraitElement.removeAttribute('src');
+  portraitElement.alt = name ?? '';
   portraitElement.hidden = !photo;
+
+  const desired = root.classList.contains('contig-fighter--right') ? 'left' : 'right';
+  root.style.setProperty('--facing', sourceFacing === desired ? 1 : -1);
+  root.style.setProperty('--fighter-scale', scale);
+  const [rear, front] = contact ?? [.23, .78];
+  const flip = sourceFacing !== desired;
+  root.style.setProperty('--rear-contact', `${(flip ? 1 - rear : rear) * 100}%`);
+  root.style.setProperty('--front-contact', `${(flip ? 1 - front : front) * 100}%`);
 
   let current;
   let startTime;
+  let shown;
   const sprite = document.createElement('span');
   const reflection = document.createElement('span');
   sprite.className = 'contig-sprite';
@@ -18,27 +29,46 @@ function makeFighter(root, portraitElement, {portrait: photo, animations}) {
   function play(action) {
     const animation = animations[action];
     if (!animation) return;
-    current = animation;
+    const {columns, width, height, anchor = [.5, 1]} = animation;
+    const frames = Array.isArray(animation.frames) ? animation.frames :
+      Array.from({length: animation.frames}, (_, index) => ({
+        column: index % columns,
+        row: Math.floor(index / columns),
+        duration: 1000 / (animation.fps ?? 12),
+      }));
+    const rowCount = animation.rows ?? Math.ceil(frames.length / columns);
+    let elapsed = 0;
+    const timeline = frames.map(({column, row, duration}) => ({
+      column, row, until: elapsed += duration,
+    }));
+    current = {timeline, elapsed, columns, rowCount, loop: animation.loop};
     startTime = performance.now();
-    const rows = Math.ceil(animation.frames / animation.columns);
+    shown = undefined;
     root.style.setProperty('--sprite', `url("${animation.src}")`);
-    root.style.setProperty('--sprite-size', `${animation.columns * 100}% ${rows * 100}%`);
-    root.style.setProperty('--frame-ratio', `${animation.width} / ${animation.height}`);
-    root.style.setProperty('--facing', root.classList.contains('contig-fighter--right') ? -1 : 1);
+    root.style.setProperty('--sprite-size', `${columns * 100}% ${rowCount * 100}%`);
+    root.style.setProperty('--frame-ratio', width / height);
+    root.style.setProperty('--anchor-x', anchor[0]);
+    root.style.setProperty('--anchor-y', anchor[1]);
     root.dataset.action = action;
+    tick(startTime);
   }
 
   function tick(now) {
     if (!current) return;
-    const frame = Math.max(0, Math.floor((now - startTime) * (current.fps ?? 12) / 1000));
-    const index = current.loop ? frame % current.frames : Math.min(frame, current.frames - 1);
-    const rows = Math.ceil(current.frames / current.columns);
-    const x = current.columns > 1 ? index % current.columns / (current.columns - 1) : 0;
-    const y = rows > 1 ? Math.floor(index / current.columns) / (rows - 1) : 0;
+    const {timeline, elapsed, columns, rowCount, loop} = current;
+    const time = Math.max(0, now - startTime);
+    const cursor = loop ? time % elapsed : time;
+    const frame = timeline.find(({until}) => cursor < until) ?? timeline.at(-1);
+    if (frame === shown) return;
+    shown = frame;
+    const x = columns > 1 ? frame.column / (columns - 1) : 0;
+    const y = rowCount > 1 ? frame.row / (rowCount - 1) : 0;
     root.style.setProperty('--sprite-position', `${x * 100}% ${y * 100}%`);
   }
 
-  play(animations.breathing ? 'breathing' : 'stance');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const order = reduced ? ['stance', 'idle', 'breathing'] : ['idle', 'breathing', 'stance'];
+  play(order.find(action => animations[action]));
   return {play, tick};
 }
 
@@ -78,9 +108,10 @@ function drawFlame(context, x, y, size, seconds) {
   context.restore();
 }
 
-export function startScene(arena) {
+export function startScene(arena, cast) {
   const stage = arena.querySelector('.contig-stage');
   const canvas = arena.querySelector('.contig-weather');
+  const panel = arena.querySelector('.contig-panel');
   const context = canvas.getContext('2d');
   const fighterLayers = [...arena.querySelectorAll('.contig-fighter')];
   const portraitLayers = [...arena.querySelectorAll('.contig-portrait')];
@@ -95,14 +126,22 @@ export function startScene(arena) {
     radius: .55 + Math.random() * 1.3, opacity: .14 + Math.random() * .52,
   }));
 
-  const resizeObserver = new ResizeObserver(([entry]) => {
-    ({width, height} = entry.contentRect);
-    const dpi = Math.min(window.devicePixelRatio || 1, 1.6);
-    canvas.width = Math.round(width * dpi);
-    canvas.height = Math.round(height * dpi);
-    context?.setTransform(dpi, 0, 0, dpi, 0, 0);
+  const resizeObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === panel) {
+        const clearance = panel.hidden ? 0 : panel.offsetHeight + parseFloat(getComputedStyle(panel).marginBottom) + 8;
+        stage.style.setProperty('--panel-clearance', `${clearance}px`);
+        continue;
+      }
+      ({width, height} = entry.contentRect);
+      const dpi = Math.min(window.devicePixelRatio || 1, 1.6);
+      canvas.width = Math.round(width * dpi);
+      canvas.height = Math.round(height * dpi);
+      context?.setTransform(dpi, 0, 0, dpi, 0, 0);
+    }
   });
   resizeObserver.observe(stage);
+  resizeObserver.observe(panel);
 
   function render(now) {
     requestAnimationFrame(render);
@@ -137,16 +176,13 @@ export function startScene(arena) {
     }
   }
 
+  function setFighter(side, assets) {
+    if (!fighterLayers[side]) return;
+    fighters[side] = makeFighter(fighterLayers[side], portraitLayers[side], assets);
+    return fighters[side].play;
+  }
+
+  cast.forEach((assets, side) => setFighter(side, assets));
   requestAnimationFrame(render);
-  return {
-    // A fighter sheet is a row-major grid of width × height frames.
-    // Animation names can map to stance, breathing, punch, kick, jump, combo,
-    // hit, stagger, finisher, fall, and victory in the approved assets.
-    setFighter(side, assets) {
-      if (!fighterLayers[side]) return;
-      fighters[side] = makeFighter(fighterLayers[side], portraitLayers[side], assets);
-      fighters[side].tick(performance.now());
-      return fighters[side].play;
-    },
-  };
+  return {setFighter};
 }
